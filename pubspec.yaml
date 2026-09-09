@@ -1,0 +1,31 @@
+name: kozmik_pomodoro
+description: POMİVERSAL — odaklan, nefes al, evreni keşfet.
+publish_to: none
+version: 2.6.0+10
+environment:
+  sdk: '>=3.13.2 <4.0.0'
+  flutter: '>=3.47.2'
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  shared_preferences: ^2.5.5
+  flutter_local_notifications: 22.3.0
+  timezone: ^0.11.1
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/fonts/SpaceGrotesk-LICENSE.txt
+    - assets/fonts/SpaceMono-LICENSE.txt
+  fonts:
+    - family: SpaceGrotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk.ttf
+    - family: SpaceMono
+      fonts:
+        - asset: assets/fonts/SpaceMono-Regular.ttf
