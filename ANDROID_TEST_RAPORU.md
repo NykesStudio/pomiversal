@@ -1,6 +1,6 @@
 # Kullanıcı cihaz bildirimi — 9 Eylül 2026
 
-Kullanıcı arkadaşının Samsung A36 cihazında uygulamanın gayet iyi çalıştığını bildirdi. İşletim sistemi, kurulu paket sürümü ve tek tek denenmiş senaryolar belirtilmedi. Bu bildirim yeni 2.6 yayın paketinin veya tüm güç tasarrufu senaryolarının cihaz testi yerine geçmez.
+Kullanıcı Samsung A36 cihazında uygulamanın gayet iyi çalıştığını bildirdi. İşletim sistemi, kurulu paket sürümü ve tek tek denenmiş senaryolar belirtilmedi. Bu bildirim yeni 2.6 yayın paketinin veya tüm güç tasarrufu senaryolarının cihaz testi yerine geçmez.
 
 # Aethel 2.3.1 — Android sanal cihaz testi
 
