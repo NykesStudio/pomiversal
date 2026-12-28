@@ -170,8 +170,14 @@ class FocusState {
 
   void _awardWeek(DateTime day) {
     final key = dayKey(weekStart(day));
-    if (weekActiveDays(day) >= 3) earnedBadges.add('week:$key:days');
-    if (weekFocusMs(day) >= 60 * 60000) earnedBadges.add('week:$key:time');
+    final daysBadge = 'week:$key:days';
+    final timeBadge = 'week:$key:time';
+    if (!earnedBadges.contains(daysBadge) && weekActiveDays(day) >= 3) {
+      earnedBadges.add(daysBadge);
+    }
+    if (!earnedBadges.contains(timeBadge) && weekFocusMs(day) >= 60 * 60000) {
+      earnedBadges.add(timeBadge);
+    }
   }
 
   int get prestige => completedFocus ~/ 30;
