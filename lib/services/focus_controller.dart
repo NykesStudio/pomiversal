@@ -67,22 +67,26 @@ class FocusController extends ChangeNotifier {
     _notify();
   }
 
+  void _handleCompletion(SessionMode finished, int completedDurationMs) {
+    completionSerial++;
+    final minutes = (completedDurationMs / 60000).round();
+    message = finished == SessionMode.focus
+        ? l(
+            '${returnHomeMessage(state)}\n$minutes dakikalık emeğin yolculuğuna eklendi.',
+            '${returnHomeMessage(state)}\nYour journey now includes $minutes more minutes of effort.',
+          )
+        : l(
+            'Dünya’daki dinlenme tamamlandı. Hazırsan yeni bir keşfe çıkalım.',
+            'Your rest on Earth is over. Let’s explore again when you are ready.',
+          );
+  }
+
   void tick() {
     if (!loaded || _disposed) return;
-    final beforeTotal =
-        state.totalMs - (state.sessionDurationMs - state.remainingMs);
+    final currentDurationMs = state.sessionDurationMs;
     final finished = state.sync(now());
     if (finished != null) {
-      completionSerial++;
-      message = finished == SessionMode.focus
-          ? l(
-              '${returnHomeMessage(state)}\n${((state.totalMs - beforeTotal) / 60000).round()} dakikalık emeğin yolculuğuna eklendi.',
-              '${returnHomeMessage(state)}\nYour journey now includes ${((state.totalMs - beforeTotal) / 60000).round()} more minutes of effort.',
-            )
-          : l(
-              'Dünya’daki dinlenme tamamlandı. Hazırsan yeni bir keşfe çıkalım.',
-              'Your rest on Earth is over. Let’s explore again when you are ready.',
-            );
+      _handleCompletion(finished, currentDurationMs);
       unawaited(persist());
       // Keep the native completion notification visible while the app is away.
       // Returning to the app clears it through lifecycle().
@@ -96,38 +100,49 @@ class FocusController extends ChangeNotifier {
   Future<void> toggle() async {
     if (!loaded || busy) return;
     busy = true;
-    if (state.running) {
-      state.pause(now());
-    } else {
-      state.start(now());
+    try {
+      if (state.running) {
+        final currentDurationMs = state.sessionDurationMs;
+        final finished = state.pause(now());
+        if (finished != null) _handleCompletion(finished, currentDurationMs);
+      } else {
+        state.start(now());
+      }
+      _notify();
+      await persist();
+      await _updateNotification();
+    } finally {
+      busy = false;
+      _notify();
     }
-    _notify();
-    await persist();
-    await _updateNotification();
-    busy = false;
-    _notify();
   }
 
   Future<void> reset() async {
     if (busy) return;
     busy = true;
-    state.reset(now());
-    _notify();
-    await persist();
-    await _updateNotification();
-    busy = false;
-    _notify();
+    try {
+      state.reset(now());
+      _notify();
+      await persist();
+      await _updateNotification();
+    } finally {
+      busy = false;
+      _notify();
+    }
   }
 
   Future<void> skipBreak() async {
     if (busy) return;
     busy = true;
-    state.skipBreak(now());
-    _notify();
-    await persist();
-    await _updateNotification();
-    busy = false;
-    _notify();
+    try {
+      state.skipBreak(now());
+      _notify();
+      await persist();
+      await _updateNotification();
+    } finally {
+      busy = false;
+      _notify();
+    }
   }
 
   Future<bool> updateSettings(FocusSettings settings) async {
@@ -136,32 +151,37 @@ class FocusController extends ChangeNotifier {
     _notify();
     var granted = true;
     try {
-      if (settings.notifications && !state.settings.notifications) {
-        granted = await notifications.requestPermission();
-        settings.notifications = granted;
-        if (!granted) {
-          message = l(
-            'Bildirim izni verilmedi. Diğer ayarlar kaydedildi.',
-            'Notification permission was not granted. Your other settings were saved.',
-          );
+      try {
+        if (settings.notifications && !state.settings.notifications) {
+          granted = await notifications.requestPermission();
+          settings.notifications = granted;
+          if (!granted) {
+            message = l(
+              'Bildirim izni verilmedi. Diğer ayarlar kaydedildi.',
+              'Notification permission was not granted. Your other settings were saved.',
+            );
+          }
         }
+      } catch (_) {
+        settings.notifications = false;
+        granted = false;
+        message = l(
+          'Bildirim açılamadı. Diğer ayarlar kaydedildi.',
+          'Notifications could not be enabled. Your other settings were saved.',
+        );
       }
-    } catch (_) {
-      settings.notifications = false;
-      granted = false;
-      message = l(
-        'Bildirim açılamadı. Diğer ayarlar kaydedildi.',
-        'Notifications could not be enabled. Your other settings were saved.',
-      );
+      final currentDurationMs = state.sessionDurationMs;
+      final finished = state.sync(now());
+      if (finished != null) _handleCompletion(finished, currentDurationMs);
+      state.updateSettings(settings);
+      AppLanguage.instance.configure(settings.language);
+      await persist();
+      await _updateNotification();
+      return granted;
+    } finally {
+      busy = false;
+      _notify();
     }
-    state.sync(now());
-    state.updateSettings(settings);
-    AppLanguage.instance.configure(settings.language);
-    await persist();
-    await _updateNotification();
-    busy = false;
-    _notify();
-    return granted;
   }
 
   Future<void> persist() {
@@ -185,6 +205,7 @@ class FocusController extends ChangeNotifier {
   Future<void> retrySave() async {
     error = null;
     await persist();
+    await _updateNotification();
     _notify();
   }
 
