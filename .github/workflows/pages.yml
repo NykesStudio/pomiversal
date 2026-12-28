@@ -32,6 +32,11 @@ jobs:
       - name: Enable web support
         run: |
           flutter create --platforms=web .
+          cp android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png web/icons/Icon-192.png
+          cp android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png web/icons/Icon-maskable-192.png
+          cp onizlemeler/06-saturn-simge.png web/icons/Icon-512.png
+          cp onizlemeler/06-saturn-simge.png web/icons/Icon-maskable-512.png
+          cp android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png web/favicon.png
           sed -i 's/<title>kozmik_pomodoro<\/title>/<title>POMİVERSAL<\/title>/g' web/index.html
           sed -i 's/"name": "kozmik_pomodoro"/"name": "POMİVERSAL"/g' web/manifest.json
           sed -i 's/"short_name": "kozmik_pomodoro"/"short_name": "POMİVERSAL"/g' web/manifest.json
